@@ -15,6 +15,14 @@ Shipping production **QNX Neutrino 8.0** images for automotive ECUs, medical rob
 3. **Real-Time Latency & Priority Inversion Debugging:** Parsing `tracelogger` / `traceprinter` CSV output to compute exact `MsgSend` → `MsgReply` IPC round-trip percentiles (`p50`/`p95`/`p99`/`max` µs), pinpoint Priority Inversion mutex windows (e.g., priority-10 logger blocking priority-55 `brake_ctrl`), and monitor Adaptive Partitioning Scheduler (APS) CPU share.
 4. **Hands-On Onboarding:** Providing a real, runnable QNX 8.0 C11 Resource Manager (`target-qnx8/src/qnxlens_agent.c`) + QEMU x86_64 `.build` + `.secpol` + 6-step interactive Codelab.
 
+## Screenshots
+
+![QNXLens 8.0 IFS Bootfile Security & Boot-Time Auditor](docs/screenshots/01-ifs-auditor-live.png)
+
+![QNX 8.0 Kernel Trace Priority Inversion & IPC Latency Inspector](docs/screenshots/02-kernel-trace-inversion.png)
+
+![Interactive 6-Step QNX 8.0 QEMU Codelab](docs/screenshots/03-interactive-qnx8-codelab.png)
+
 ## Architecture & Toolchain Support
 
 - **Target RTOS:** QNX Neutrino 8.0 (`QNX SDP 8.0` via QNX Everywhere — `x86_64` on QEMU or `aarch64le` on Raspberry Pi 5)
