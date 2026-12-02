@@ -1,0 +1,6 @@
+# Hardened QNX 8.0 Least-Privilege Security Policy (secpol)
+allow qnxlens_t ability PROCMGR_AID_PATHSPACE PROCMGR_AID_PUBLIC_CHANNEL;
+allow_attach qnxlens_t /dev/qnxlens/telemetry;
+allow_channel telemetry_client_t qnxlens_t;
+allow qnxlens_t slogger_t:channel connect;
+allow telemetry_client_t qnxlens_t:file read;

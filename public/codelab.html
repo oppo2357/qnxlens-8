@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QNX 8.0 Interactive Codelab — Hardened Resource Manager &amp; Trace Debugging on QEMU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="qnx-mark">Q8</div>
+        <div>
+          <h1>QNX 8.0 CODELAB <span class="sub">// ZERO TO HARDENED QEMU RESOURCE MANAGER</span></h1>
+          <p class="tagline">
+            6-Step Hands-On Engineering Tutorial: QNX SDP 8.0 · <code>io-sock</code> · <code>resmgr_attach</code> ·
+            <code>secpol</code> · <code>tracelogger</code> · SARIF CI Auditing
+          </p>
+        </div>
+      </div>
+      <nav class="topnav">
+        <a href="/" class="nav-pill">← Live Analyzer Workbench</a>
+        <a href="/codelab" class="nav-pill active">Interactive Codelab</a>
+      </nav>
+    </header>
+
+    <main class="codelab-wrap">
+      <div class="codelab-banner">
+        <div>
+          <span class="badge badge-teal">QNX GLOBAL HACKATHON CODELAB</span>
+          <h2>Build, Harden, and Profile a Real QNX Neutrino 8.0 Resource Manager on QEMU x86_64</h2>
+          <p class="muted">
+            No physical hardware required. Using free <strong>QNX Everywhere (SDP 8.0)</strong>, QEMU, and
+            <strong>QNXLens 8.0</strong>, you will compile a native C11 resource manager, migrate an IFS bootfile from
+            QNX 7.x <code>io-pkt</code> to QNX 8.0 <code>io-sock</code>, enforce a least-privilege
+            <code>secpol</code> security policy, and hunt a real-time priority inversion in kernel traces.
+          </p>
+        </div>
+        <div class="progress-box">
+          <div class="kpi-lbl">LAB PROGRESS</div>
+          <strong id="lab-progress-text">0 / 6 Steps Completed</strong>
+          <div class="bar-track"><div id="lab-progress-bar" class="bar-fill" style="width: 0%"></div></div>
+        </div>
+      </div>
+
+      <article class="step-card" data-step="1">
+        <div class="step-head">
+          <span class="step-num">STEP 01</span>
+          <h3>Activate QNX Everywhere SDP 8.0 &amp; Verify Toolchain</h3>
+          <label class="check-step"><input type="checkbox" class="step-chk" /> Mark done</label>
+        </div>
+        <p>
+          Install QNX SDP 8.0 (free non-commercial license via QNX Everywhere) and source the environment script so
+          <code>qcc</code>, <code>mkifs</code>, and <code>secpolcompile</code> are on your PATH.
+        </p>
+        <pre class="code-out">source ~/qnx800/qnxsdp-env.sh
+qcc -V                      # Verify gcc_ntox86_64 &amp; gcc_ntoaarch64le targets
+which mkifs secpolcompile   # Confirm QNX 8.0 image &amp; security policy compilers</pre>
+      </article>
+
+      <article class="step-card" data-step="2">
+        <div class="step-head">
+          <span class="step-num">STEP 02</span>
+          <h3>Audit a Legacy QNX 7.x Automotive IFS &amp; Migrate to QNX 8.0 <code>io-sock</code></h3>
+          <label class="check-step"><input type="checkbox" class="step-chk" /> Mark done</label>
+        </div>
+        <p>
+          QNX 8.0 replaces the legacy <code>io-pkt</code> networking stack with the FreeBSD-derived
+          <code>io-sock</code> stack and requires strict <code>secpol</code> isolation. Run QNXLens 8.0 against the
+          vulnerable automotive ECU sample to catch <code>qconn</code>, <code>telnetd</code>, <code>0777</code>
+          permissions, and <code>io-pkt</code> automatically:
+        </p>
+        <pre class="code-out">node bin/qnxlens.mjs audit-ifs samples/vulnerable-qnx8-automotive.build
+# Expected: Grade F (Security Score 0/100), 3 critical findings + QNX-IFS-003 (io-pkt -> io-sock)
+
+node bin/qnxlens.mjs audit-ifs samples/hardened-qnx8-qemu.build
+# Expected: Grade A (Security Score 100/100), 0 critical/high findings</pre>
+        <button class="btn btn-teal-soft" id="lab-test-ifs">▶ Run Live IFS Audit Comparison Right Here</button>
+        <pre id="lab-ifs-out" class="code-out hidden"></pre>
+      </article>
+
+      <article class="step-card" data-step="3">
+        <div class="step-head">
+          <span class="step-num">STEP 03</span>
+          <h3>Compile the Native QNX 8.0 Resource Manager (<code>/dev/qnxlens/telemetry</code>)</h3>
+          <label class="check-step"><input type="checkbox" class="step-chk" /> Mark done</label>
+        </div>
+        <p>
+          Inspect <code>target-qnx8/src/qnxlens_agent.c</code>. Notice how it attaches to the pathname space via
+          <code>resmgr_attach()</code>, replies synchronously with zero-copy <code>MsgReply()</code>, registers a
+          structured <code>slog2</code> buffer, and drops privileges with <code>procmgr_ability()</code> +
+          <code>secpol_transition_type("qnxlens_t")</code>.
+        </p>
+        <pre class="code-out">cd target-qnx8
+make ARCH=x86_64        # Builds build/x86_64/qnxlens_agent using qcc -Vgcc_ntox86_64
+make ARCH=aarch64le     # Optional Raspberry Pi 5 / ARM64 build</pre>
+      </article>
+
+      <article class="step-card" data-step="4">
+        <div class="step-head">
+          <span class="step-num">STEP 04</span>
+          <h3>Compile &amp; Validate Least-Privilege QNX Security Policy (<code>secpol</code>)</h3>
+          <label class="check-step"><input type="checkbox" class="step-chk" /> Mark done</label>
+        </div>
+        <p>
+          Never ship services as <code>uid=0</code> with wildcard abilities. Validate your policy with QNXLens before
+          compiling <code>secpol.bin</code> into your IFS image:
+        </p>
+        <pre class="code-out">node bin/qnxlens.mjs audit-secpol target-qnx8/secpol/qnxlens.secpol
+# Expected: Grade A (100/100), 3 isolated domains, 0 violations
+
+cd target-qnx8 &amp;&amp; make secpol &amp;&amp; make ifs
+# Outputs: target-qnx8/build/x86_64/qnx8-qnxlens.ifs</pre>
+      </article>
+
+      <article class="step-card" data-step="5">
+        <div class="step-head">
+          <span class="step-num">STEP 05</span>
+          <h3>Boot QNX 8.0 in QEMU &amp; Capture Microsecond Kernel Traces</h3>
+          <label class="check-step"><input type="checkbox" class="step-chk" /> Mark done</label>
+        </div>
+        <p>
+          Boot your hardened IFS in QEMU, read live telemetry from <code>/dev/qnxlens/telemetry</code>, and capture an
+          instrumented microkernel trace (<code>procnto-smp-instr</code>):
+        </p>
+        <pre class="code-out">cd target-qnx8 &amp;&amp; make qemu
+
+# Inside the QNX 8.0 QEMU shell:
+cat /dev/qnxlens/telemetry
+slog2info
+tracelogger -s 5 -f /tmp/qnx8.kev
+traceprinter -f /tmp/qnx8.kev &gt; /tmp/qnx8-trace.csv</pre>
+      </article>
+
+      <article class="step-card" data-step="6">
+        <div class="step-head">
+          <span class="step-num">STEP 06</span>
+          <h3>Hunt Priority Inversions &amp; Gate PRs with SARIF 2.1.0 CI</h3>
+          <label class="check-step"><input type="checkbox" class="step-chk" /> Mark done</label>
+        </div>
+        <p>
+          Feed your captured trace into QNXLens to pinpoint priority inversions (such as a priority-10 logger holding
+          <code>MUTEX_CAN_TX</code> while blocking priority-55 <code>brake_ctrl</code> for 330 µs) and export SARIF
+          2.1.0 directly into GitHub Code Scanning:
+        </p>
+        <pre class="code-out">node bin/qnxlens.mjs analyze-trace samples/qnx8-priority-inversion-trace.csv
+node bin/qnxlens.mjs audit-ifs target-qnx8/qnx8-qemu-x86_64.build --sarif &gt; qnxlens.sarif</pre>
+        <button class="btn btn-teal-soft" id="lab-test-trace">▶ Run Live Priority-Inversion Detector Right Here</button>
+        <pre id="lab-trace-out" class="code-out hidden"></pre>
+      </article>
+    </main>
+
+    <script>
+      const boxes = Array.from(document.querySelectorAll('.step-chk'));
+      function updateProg() {
+        const done = boxes.filter((b) => b.checked).length;
+        document.getElementById('lab-progress-text').textContent = `${done} / ${boxes.length} Steps Completed`;
+        document.getElementById('lab-progress-bar').style.width = `${Math.round((done / boxes.length) * 100)}%`;
+      }
+      boxes.forEach((b) => b.addEventListener('change', updateProg));
+
+      document.getElementById('lab-test-ifs').addEventListener('click', async () => {
+        const out = document.getElementById('lab-ifs-out');
+        out.classList.remove('hidden');
+        out.textContent = 'Running live QNXLens 8.0 IFS audits...';
+        const samples = await (await fetch('/api/samples')).json();
+        const [v, h] = await Promise.all([
+          fetch('/api/audit/ifs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: samples.vulnIfs, filename: 'vulnerable-qnx8-automotive.build' }) }).then((r) => r.json()),
+          fetch('/api/audit/ifs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: samples.hardIfs, filename: 'hardened-qnx8-qemu.build' }) }).then((r) => r.json()),
+        ]);
+        out.textContent = JSON.stringify({
+          vulnerable_ecu: { grade: v.grade, score: v.securityScore, critical: v.counts.critical, high: v.counts.high, topRule: v.findings[0]?.ruleId },
+          hardened_qemu8: { grade: h.grade, score: h.securityScore, critical: h.counts.critical, high: h.counts.high, bootMs: h.bootPlan.totalEstimatedMs }
+        }, null, 2);
+      });
+
+      document.getElementById('lab-test-trace').addEventListener('click', async () => {
+        const out = document.getElementById('lab-trace-out');
+        out.classList.remove('hidden');
+        out.textContent = 'Analyzing QNX 8.0 kernel trace...';
+        const samples = await (await fetch('/api/samples')).json();
+        const res = await fetch('/api/analyze/trace', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: samples.traceCsv, filename: 'qnx8-priority-inversion-trace.csv' }),
+        }).then((r) => r.json());
+        out.textContent = JSON.stringify({
+          ipcStats: { count: res.ipcStats.count, p50Us: res.ipcStats.p50Us, p99Us: res.ipcStats.p99Us, maxUs: res.ipcStats.maxUs },
+          priorityInversions: res.priorityInversions,
+        }, null, 2);
+      });
+    </script>
+  </body>
+</html>

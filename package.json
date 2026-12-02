@@ -1,0 +1,15 @@
+{
+  "name": "qnxlens-8",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "QNXLens 8.0 — Host-Side QNX Neutrino 8.0 IFS Bootfile & Security Policy (secpol) Auditor, Kernel Trace Priority-Inversion Analyzer, CLI & Interactive Codelab",
+  "bin": {
+    "qnxlens": "./bin/qnxlens.mjs"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test tests/qnxlens.test.mjs",
+    "audit:sample": "node bin/qnxlens.mjs audit-ifs samples/vulnerable-qnx8-automotive.build"
+  }
+}

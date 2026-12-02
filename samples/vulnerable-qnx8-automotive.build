@@ -1,0 +1,25 @@
+# Sample 1: Vulnerable Legacy-Migrated QNX 8.0 Automotive ECU Buildfile
+# Contains real-world QNX 7.x -> 8.0 migration bugs & production hardening errors.
+[virtual=x86_64,bios +compress] boot = {
+    startup-x86 -v -D8250
+    PATH=/proc/boot:/bin LD_LIBRARY_PATH=/proc/boot:/lib procnto-smp
+}
+
+[+script] startup-script = {
+    devc-ser8250 -e -b115200 &
+    io-pkt-v6-hc -d e1000 &
+    qconn port=8000 &
+    telnetd &
+    /proc/boot/can_bridge_service &
+    /proc/boot/telemetry_collector &
+    slogger2 &
+    [+session] ksh &
+}
+
+[uid=0 gid=0 perms=0777]
+qconn
+telnetd
+can_bridge_service
+telemetry_collector
+slogger2
+ksh

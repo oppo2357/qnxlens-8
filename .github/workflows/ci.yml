@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+      - name: Verify CLI SARIF generation on vulnerable QNX 8.0 IFS sample
+        run: node bin/qnxlens.mjs audit-ifs samples/hardened-qnx8-qemu.build --json

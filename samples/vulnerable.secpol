@@ -1,0 +1,5 @@
+# Sample 2: Overly Permissive QNX Security Policy (secpol)
+allow app_telemetry_t ability PROCMGR_AID_ALL PROCMGR_AID_MEM_PHYS;
+allow_attach app_telemetry_t /dev;
+allow app_telemetry_t kernel_t:channel *;
+allow_channel debug_shell_t app_telemetry_t;

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QNXLens 8.0 — Host-Side QNX Neutrino 8.0 Security &amp; Real-Time Systems Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="qnx-mark">Q8</div>
+        <div>
+          <h1>QNXLens 8.0 <span class="sub">// HOST DEVELOPER STUDIO</span></h1>
+          <p class="tagline">
+            QNX Neutrino 8.0 IFS <code>.build</code> Auditor · <code>secpol</code> Least-Privilege Validator ·
+            <code>traceprinter</code> Priority-Inversion &amp; IPC Analyzer · SARIF CI CLI
+          </p>
+        </div>
+      </div>
+      <nav class="topnav">
+        <a href="/" class="nav-pill active">Workbench</a>
+        <a href="/codelab" class="nav-pill nav-accent">Interactive QNX 8.0 Codelab →</a>
+      </nav>
+    </header>
+
+    <div class="tab-strip" role="tablist">
+      <button class="tab-btn active" data-tab="ifs">1. IFS Bootfile (.build) Auditor</button>
+      <button class="tab-btn" data-tab="secpol">2. Security Policy (.secpol) Validator</button>
+      <button class="tab-btn" data-tab="trace">3. Kernel Trace &amp; Priority Inversion</button>
+      <button class="tab-btn" data-tab="slog2">4. slog2info Boot Telemetry</button>
+      <button class="tab-btn" data-tab="target">5. QNX 8.0 C Resource Manager Target</button>
+    </div>
+
+    <main class="studio-wrap">
+      <!-- TAB 1: IFS AUDITOR -->
+      <section class="tab-pane active" id="pane-ifs">
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>QNX 8.0 IFS Buildfile Input</h2>
+              <div class="btn-group">
+                <button class="btn btn-danger-soft" id="btn-load-vuln-ifs">Load Vulnerable ECU</button>
+                <button class="btn btn-teal-soft" id="btn-load-hard-ifs">Load Hardened QEMU 8.0</button>
+                <button class="btn btn-primary" id="btn-run-ifs">Run IFS Audit</button>
+              </div>
+            </div>
+            <textarea id="input-ifs" class="code-editor" spellcheck="false"></textarea>
+            <div class="card-foot">
+              <span class="mono muted">CLI equivalent: <code>qnxlens audit-ifs qnx8.build --sarif --fail-on-critical</code></span>
+              <button class="btn btn-ghost" id="btn-export-sarif">Export SARIF 2.1.0</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Audit Verdict &amp; Boot Critical Path</h2>
+              <span class="grade-pill grade-f" id="ifs-grade-badge">—</span>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><span class="kpi-lbl">SECURITY SCORE</span><strong id="ifs-score">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">CRITICAL / HIGH</span><strong id="ifs-crit">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">TARGET ARCH</span><strong id="ifs-arch">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">EST. COLD BOOT</span><strong id="ifs-bootms">—</strong></div>
+            </div>
+
+            <div class="sub-section">
+              <h3>Startup-Script Boot Timeline (ms)</h3>
+              <svg id="boot-svg" viewBox="0 0 640 165" class="viz-svg"></svg>
+            </div>
+
+            <div class="sub-section">
+              <h3>Rule Findings &amp; QNX 8.0 Remediation</h3>
+              <div id="ifs-findings" class="findings-list"></div>
+            </div>
+
+            <details class="code-collapse">
+              <summary>Auto-Hardened QNX 8.0 IFS Fragment (io-sock + secpol + slogger2)</summary>
+              <pre id="ifs-hardened-snippet" class="code-out"></pre>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SECPOL AUDITOR -->
+      <section class="tab-pane" id="pane-secpol">
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>QNX 8.0 Security Policy (.secpol)</h2>
+              <div class="btn-group">
+                <button class="btn btn-danger-soft" id="btn-load-vuln-secpol">Load Permissive Policy</button>
+                <button class="btn btn-teal-soft" id="btn-load-hard-secpol">Load Least-Privilege Policy</button>
+                <button class="btn btn-primary" id="btn-run-secpol">Validate secpol</button>
+              </div>
+            </div>
+            <textarea id="input-secpol" class="code-editor" spellcheck="false"></textarea>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Domain Capability Matrix</h2>
+              <span class="grade-pill grade-a" id="secpol-grade-badge">—</span>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><span class="kpi-lbl">POLICY SCORE</span><strong id="secpol-score">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">DOMAINS (TYPES)</span><strong id="secpol-types">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">PARSED RULES</span><strong id="secpol-rules">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">VIOLATIONS</span><strong id="secpol-viols">—</strong></div>
+            </div>
+            <div class="sub-section">
+              <h3>Security Policy Findings</h3>
+              <div id="secpol-findings" class="findings-list"></div>
+            </div>
+            <div class="sub-section">
+              <h3>Parsed QNX Capability Rules</h3>
+              <pre id="secpol-rules-out" class="code-out"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KERNEL TRACE ANALYZER -->
+      <section class="tab-pane" id="pane-trace">
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>QNX traceprinter CSV Input</h2>
+              <div class="btn-group">
+                <button class="btn btn-primary" id="btn-run-trace">Analyze Kernel Trace</button>
+              </div>
+            </div>
+            <textarea id="input-trace" class="code-editor" spellcheck="false"></textarea>
+            <div class="card-foot">
+              <span class="mono muted">Captures from <code>tracelogger -s 5 -f trace.kev</code> &amp; <code>traceprinter</code></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>RTOS IPC Latency &amp; Priority Inversion Inspector</h2>
+              <span class="badge badge-danger" id="trace-inv-badge">0 INVERSIONS</span>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><span class="kpi-lbl">IPC p50 / p95</span><strong id="trace-p50">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">IPC p99 / MAX</span><strong id="trace-p99">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">INVERSIONS</span><strong id="trace-inv">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">TRACE SPAN</span><strong id="trace-span">—</strong></div>
+            </div>
+
+            <div class="sub-section">
+              <h3>Multi-Core RTOS Execution &amp; Inversion Timeline (µs)</h3>
+              <svg id="trace-svg" viewBox="0 0 640 190" class="viz-svg"></svg>
+            </div>
+
+            <div class="sub-section">
+              <h3>Detected Priority Inversions &amp; APS Partitions</h3>
+              <div id="trace-findings" class="findings-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SLOG2 ANALYZER -->
+      <section class="tab-pane" id="pane-slog2">
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>slog2info Structured Log Stream</h2>
+              <button class="btn btn-primary" id="btn-run-slog2">Parse slog2info</button>
+            </div>
+            <textarea id="input-slog2" class="code-editor" spellcheck="false"></textarea>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Subsystem Severity Breakdown</h2>
+              <span class="badge badge-teal" id="slog2-total-badge">0 LINES</span>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><span class="kpi-lbl">CRITICAL</span><strong id="slog2-crit">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">ERROR</span><strong id="slog2-err">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">WARNING</span><strong id="slog2-warn">—</strong></div>
+              <div class="kpi"><span class="kpi-lbl">INFO</span><strong id="slog2-info">—</strong></div>
+            </div>
+            <div id="slog2-alerts" class="findings-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: QNX 8.0 C TARGET -->
+      <section class="tab-pane" id="pane-target">
+        <div class="card">
+          <div class="card-head">
+            <h2>Native QNX Neutrino 8.0 C11 Resource Manager (<code>/dev/qnxlens/telemetry</code>)</h2>
+            <a href="/codelab" class="btn btn-primary">Build &amp; Run in QEMU (Interactive Codelab) →</a>
+          </div>
+          <p class="muted">
+            Demonstrates genuine QNX 8.0 microkernel primitives: <code>dispatch_create_channel</code>,
+            <code>resmgr_attach</code>, <code>MsgReply</code>, <code>slog2_register</code>,
+            <code>procmgr_ability(PROCMGR_ADN_NONROOT)</code>, and <code>secpol_transition_type("qnxlens_t")</code>.
+            Compiles with <code>qcc -Vgcc_ntox86_64</code> or <code>-Vgcc_ntoaarch64le</code> under QNX SDP 8.0.
+          </p>
+          <pre id="target-c-code" class="code-out tall"></pre>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

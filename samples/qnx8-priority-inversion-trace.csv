@@ -1,0 +1,22 @@
+# QNX 8.0 traceprinter CSV capture showing MsgSend/MsgReply IPC + Priority Inversion on MUTEX_CAN_TX
+# Columns: time_us,cpu,pid,tid,process,priority,partition,event,detail
+time_us,cpu,pid,tid,process,priority,partition,event,detail
+1000,0,104,1,diag_logger,10,Background,MUTEX_LOCK,lock=MUTEX_CAN_TX
+1040,1,210,1,lidar_fusion,24,ADAS_RT,MSG_SEND,target=can_gateway
+1062,1,205,2,can_gateway,24,ADAS_RT,MSG_REPLY,client=210:1
+1110,0,201,1,brake_ctrl,55,Safety_RT,MUTEX_BLOCK,lock=MUTEX_CAN_TX
+1135,0,180,1,ota_unpacker,22,Infotainment,THREAD_RUN,preempted=diag_logger
+1290,1,210,1,lidar_fusion,24,ADAS_RT,MSG_SEND,target=can_gateway
+1318,1,205,2,can_gateway,24,ADAS_RT,MSG_REPLY,client=210:1
+1440,0,104,1,diag_logger,10,Background,MUTEX_UNLOCK,lock=MUTEX_CAN_TX
+1455,0,201,1,brake_ctrl,55,Safety_RT,MSG_SEND,target=actuator_mgr
+1471,0,202,1,actuator_mgr,55,Safety_RT,MSG_REPLY,client=201:1
+1520,1,301,1,qnxlens_agent,15,System,MSG_SEND,target=slogger2
+1539,1,12,1,slogger2,21,System,MSG_REPLY,client=301:1
+1600,0,210,1,lidar_fusion,24,ADAS_RT,MSG_SEND,target=can_gateway
+1642,1,205,2,can_gateway,24,ADAS_RT,MSG_REPLY,client=210:1
+1710,0,104,1,diag_logger,10,Background,MUTEX_LOCK,lock=MUTEX_SPI_BUS
+1740,0,201,1,brake_ctrl,55,Safety_RT,MUTEX_BLOCK,lock=MUTEX_SPI_BUS
+1845,0,104,1,diag_logger,10,Background,MUTEX_UNLOCK,lock=MUTEX_SPI_BUS
+1890,1,201,1,brake_ctrl,55,Safety_RT,MSG_SEND,target=actuator_mgr
+1908,1,202,1,actuator_mgr,55,Safety_RT,MSG_REPLY,client=201:1
