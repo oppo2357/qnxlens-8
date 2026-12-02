@@ -1,0 +1,7 @@
+Dec 02 15:10:00.012   procnto-smp-instr.1   boot       5   QNX Neutrino 8.0 x86_64 SMP Microkernel initialized
+Dec 02 15:10:00.044   secpol.8              policy     5   Loaded /proc/boot/secpol.bin (3 domains enforced)
+Dec 02 15:10:00.118   io-sock.21            net        5   virtio-net vtnet0 link UP 1000Mbps
+Dec 02 15:10:00.205   can_bridge.42         rx         2   ERROR: Priority inversion exceeded 300us deadline on MUTEX_CAN_TX
+Dec 02 15:10:00.241   qnxlens_agent.58      telemetry  5   QNXLens 8.0 resource manager mounted at /dev/qnxlens/telemetry
+Dec 02 15:10:00.390   secpol.8              audit      1   CRITICAL: Denied PROCMGR_AID_MEM_PHYS for non-driver domain app_telemetry_t
+Dec 02 15:10:00.412   ota_unpacker.71       storage    3   WARN: APS Infotainment partition reached 88% budget window

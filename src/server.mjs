@@ -40,7 +40,7 @@ async function loadSamplesBundle() {
     fs.readFile(path.join(SAMPLES_DIR, 'vulnerable.secpol'), 'utf8'),
     fs.readFile(path.join(SAMPLES_DIR, 'hardened.secpol'), 'utf8'),
     fs.readFile(path.join(SAMPLES_DIR, 'qnx8-priority-inversion-trace.csv'), 'utf8'),
-    fs.readFile(path.join(SAMPLES_DIR, 'slog2info-boot.log'), 'utf8'),
+    fs.readFile(path.join(SAMPLES_DIR, 'slog2info-boot.txt'), 'utf8'),
     fs.readFile(path.join(TARGET_DIR, 'src', 'qnxlens_agent.c'), 'utf8'),
   ]);
   return { vulnIfs, hardIfs, vulnSecpol, hardSecpol, traceCsv, slog2Log, targetC };

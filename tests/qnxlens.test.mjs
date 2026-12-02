@@ -58,7 +58,7 @@ test('3. Kernel Trace Analyzer detects Priority Inversion windows & MsgSend/MsgR
 });
 
 test('4. slog2info Log Analyzer classifies QNX severity levels cleanly', async () => {
-  const log = await fs.readFile(path.join(ROOT, 'samples', 'slog2info-boot.log'), 'utf8');
+  const log = await fs.readFile(path.join(ROOT, 'samples', 'slog2info-boot.txt'), 'utf8');
   const res = analyzeSlog2(log, 'slog2info-boot.log');
   assert.equal(res.totalLines, 7);
   assert.equal(res.counts.critical, 1);
